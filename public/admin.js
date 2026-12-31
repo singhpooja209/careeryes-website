@@ -23,7 +23,7 @@ const reach = c => `<a href="${c.includes('@') ? 'mailto:' + encodeURIComponent(
 const shown = () => { const q = $('q').value.trim().toLowerCase(); return all.filter(b => (show === 'All' || b.status === show) && [b.name, b.contact, b.service, b.part].some(x => x.toLowerCase().includes(q))) };
 const card = b => `<article class="req" data-id="${b.id}" data-s="${esc(b.status)}"><div><h2>${esc(b.name)}</h2><p class="when">Request ${b.id}, received ${esc(at(b.created_at))}</p><dl>
 <div><dt>Phone or email</dt><dd>${reach(b.contact)}</dd></div><div><dt>Service</dt><dd>${esc(b.service)}</dd></div>${b.part ? `<div><dt>Part of it</dt><dd>${esc(b.part)}</dd></div>` : ''}
-<div><dt>Preferred time</dt><dd>${esc(day(b.date))}, ${esc(b.time.toLowerCase())}</dd></div>${b.price ? `<div><dt>Price shown</dt><dd>${esc(b.price)}</dd></div>` : ''}${b.message ? `<div class="wide"><dt>Help with</dt><dd>${esc(b.message)}</dd></div>` : ''}</dl></div>
+<div><dt>Preferred time</dt><dd>${esc(day(b.date))}, ${esc(b.time.toLowerCase())}</dd></div>${b.price ? `<div><dt>Price shown</dt><dd>${esc(b.price)}</dd></div>` : ''}${b.message ? `<div class="msg"><dt>Help with</dt><dd>${esc(b.message)}</dd></div>` : ''}</dl></div>
 <div class="act"><label for="s${b.id}">Status</label><select id="s${b.id}" data-status>${STATUSES.map(s => `<option ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
 <label for="n${b.id}">Private note</label><textarea id="n${b.id}" data-note rows="2" maxlength="2000">${esc(drafts[b.id] ?? b.note)}</textarea>
 <p class="row"><button data-save>Save note</button><button class="del" data-del>${sure === b.id ? 'Delete for good?' : 'Delete'}</button></p></div></article>`;

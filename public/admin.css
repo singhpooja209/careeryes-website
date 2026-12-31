@@ -6,7 +6,7 @@ body{min-height:100vh;background:var(--grey)}
 .req{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px;display:grid;gap:20px 40px}
 .req[data-s=New]{border-left-color:var(--green)}
 .req h2{font-size:22px;margin:0 0 4px}.req .when{margin:0 0 12px;font-size:15px}
-.req dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 24px}.req dt{font-size:15px;color:var(--soft)}.req dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line}.req .wide{grid-column:1/-1}.req .wide dd{font-weight:400}
+.req dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 24px}.req dt{font-size:15px;color:var(--soft)}.req dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line}.req .msg{grid-column:1/-1}.req .msg dd{font-weight:400}
 .req a{color:var(--green)}.act textarea{margin-bottom:12px}.act .row{margin:0;display:flex;flex-wrap:wrap;gap:12px}.act .del{color:var(--alert);border-color:var(--alert)}
 .none{background:var(--paper);border-radius:12px;padding:32px;margin:0;max-width:none}
 @media(min-width:860px){.req{grid-template-columns:minmax(0,1fr) 300px}}
