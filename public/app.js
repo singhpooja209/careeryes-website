@@ -235,37 +235,39 @@ on('lesson', 'click', e => { if (e.target.closest('[data-next]')) goL(S.les + 1)
 
 /* Booking: the request is saved by server/index.js and read on the admin page */
 let sending = false;
+// The same rule is in server/index.js.
+const goodPhone = s => { const d = s.replace(/\D/g, ''); return /^\+?[\d\s().-]+$/.test(s) && (s.startsWith('+') ? d.length >= 8 && d.length <= 15 : /^(0|91)?[1-9]\d{9}$/.test(d)) };
 const today = () => iso(new Date());
 const coached = CONFIG.services, TIMES = ['Morning', 'Afternoon', 'Evening'];
 const niceDate = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) };
-const rowsB = () => { const b = S.book; return [['Service', coached.find(s => s.id === b.service)?.name], ['Part of it', b.focus], ['Price', priceOf(coached.find(s => s.id === b.service))], ['Date', niceDate(b.date)], ['Time', b.time], ['Name', b.name], ['Phone or email', b.contact], ['Help with', b.msg]].filter(x => x[1]) };
+const rowsB = () => { const b = S.book; return [['Service', coached.find(s => s.id === b.service)?.name], ['Part of it', b.focus], ['Price', priceOf(coached.find(s => s.id === b.service))], ['Date', niceDate(b.date)], ['Time', b.time], ['Name', b.name], ['Phone number', b.phone], ['Email', b.email], ['Help with', b.msg]].filter(x => x[1]) };
 const drawTicket = () => { const b = S.book;
-  $('ticket').innerHTML = `<h2>${b.sent ? 'Your request is in' : 'Your request'}</h2>${b.sent ? `<p>Thank you. We have your request, number ${esc(b.sent)}, and will reply to ${esc(b.contact)} to agree the time and price.</p>` : ''}<dl>${rowsB().map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') || '<dd>Fill in the form and your request appears here.</dd>'}</dl>${b.sent ? '<button type="button" id="anotherB">Book something else</button>' : ''}`;
+  $('ticket').innerHTML = `<h2>${b.sent ? 'Your request is in' : 'Your request'}</h2>${b.sent ? `<p>Thank you. We have your request and will contact you on ${esc(b.phone)} to agree the time and price.</p>` : ''}<dl>${rowsB().map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('') || '<dd>Fill in the form and your request appears here.</dd>'}</dl>${b.sent ? '<button type="button" id="anotherB">Book something else</button>' : ''}`;
   $('bsend').disabled = sending || !!b.sent; $('bsend').textContent = sending ? 'Sending' : b.sent ? 'Request sent' : 'Send booking request';
-  if (b.sent) $('anotherB').onclick = () => { S.book = { service: b.service, name: b.name, contact: b.contact }; save(); drawBook(); $('bs').focus() } };
+  if (b.sent) $('anotherB').onclick = () => { S.book = { service: b.service, name: b.name, phone: b.phone, email: b.email }; save(); drawBook(); $('bs').focus() } };
 const drawFocus = () => { const s = coached.find(x => x.id === S.book.service); $('bfw').hidden = !s.gets.length; $('bf').innerHTML = ['<option value="">Not sure yet</option>', ...s.gets.map(g => `<option>${esc(g)}</option>`)].join(''); $('bf').value = S.book.focus || '' };
 const drawBook = () => { const b = S.book; if (!coached.some(s => s.id === b.service)) { b.service = coached[0].id; b.focus = '' }
   $('bs').innerHTML = coached.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(''); $('bs').value = b.service; drawFocus();
-  $('bd').min = today(); $('bd').value = b.date || ''; $('bn').value = b.name || ''; $('bc').value = b.contact || ''; $('bm').value = b.msg || '';
+  $('bd').min = today(); $('bd').value = b.date || ''; $('bn').value = b.name || ''; $('bc').value = b.phone || ''; $('be').value = b.email || ''; $('bm').value = b.msg || '';
   $('bt').innerHTML = TIMES.map((t, i) => `<label><input type="radio" id="bt${i}" name="bt" value="${t}" ${b.time === t ? 'checked' : ''}>${t}</label>`).join(''); drawTicket() };
 on('bs', 'change', () => { S.book.focus = ''; save(); drawFocus(); drawTicket() });
-on('bform', 'input', e => { if (e.target.id === 'bs') $('bf').value = ''; Object.assign(S.book, { service: $('bs').value, focus: $('bf').value, date: $('bd').value, name: $('bn').value.trim(), contact: $('bc').value.trim(), msg: $('bm').value.trim(), time: document.querySelector('[name=bt]:checked')?.value, sent: 0, rid: '' }); $('berr').textContent = ''; save(); drawTicket() });
-on('bform', 'submit', async e => { e.preventDefault(); if (sending || S.book.sent) return; const b = S.book, digits = (b.contact || '').replace(/\D/g, '').length;
-  const bad = !b.date ? ['bd', 'Choose a date.'] : b.date < today() ? ['bd', 'Choose today or a later date.'] : !b.time ? ['bt0', 'Choose a time of day.'] : !b.name ? ['bn', 'Add your name.'] : !/^\S+@\S+\.\S+$/.test(b.contact || '') && !(digits >= 7 && !/[a-z@]/i.test(b.contact)) ? ['bc', 'Add a phone number or a full email address.'] : 0;
+on('bform', 'input', e => { if (e.target.id === 'bs') $('bf').value = ''; Object.assign(S.book, { service: $('bs').value, focus: $('bf').value, date: $('bd').value, name: $('bn').value.trim(), phone: $('bc').value.trim(), email: $('be').value.trim(), msg: $('bm').value.trim(), time: document.querySelector('[name=bt]:checked')?.value, sent: 0, rid: '' }); $('berr').textContent = ''; save(); drawTicket() });
+on('bform', 'submit', async e => { e.preventDefault(); if (sending || S.book.sent) return; const b = S.book;
+  const bad = !b.date ? ['bd', 'Choose a date.'] : b.date < today() ? ['bd', 'Choose today or a later date.'] : !b.time ? ['bt0', 'Choose a time of day.'] : !b.name ? ['bn', 'Add your name.'] : !goodPhone(b.phone || '') ? ['bc', 'Add your phone number: 10 digits, or + and the country code if it is not an Indian number.'] : b.email && !/^\S+@\S+\.\S+$/.test(b.email) ? ['be', 'Check your email address, or leave it empty.'] : 0;
   if (bad) { $('berr').textContent = bad[1]; return $(bad[0]).focus() }
   // The same id is reused if the visitor tries again, so one request is never saved twice.
   b.rid ||= [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join('');
   const rid = b.rid, svc = coached.find(s => s.id === b.service);
   sending = true; $('berr').textContent = ''; save(); drawTicket(); $('bform').inert = true;
-  let id, err = `Your request could not be sent. Check your connection and try again, or call us on +${tel}.`;
+  let ok, err = `Your request could not be sent. Check your connection and try again, or call us on +${tel}.`;
   try {
-    const r = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ requestId: rid, service: svc.name, part: b.focus || '', price: priceOf(svc), date: b.date, time: b.time, name: b.name, contact: b.contact, message: b.msg || '' }) });
-    const d = await r.json(); if (r.ok) id = d.id; else err = d.error || err;
+    const r = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ requestId: rid, service: svc.name, part: b.focus || '', price: priceOf(svc), date: b.date, time: b.time, name: b.name, phone: b.phone, email: b.email || '', message: b.msg || '' }) });
+    const d = await r.json(); if (r.ok) ok = true; else err = d.error || err;
   } catch {}
   sending = false; $('bform').inert = false;
-  if (S.book.rid === rid && id) { S.book.sent = id; save() }
+  if (S.book.rid === rid && ok) { S.book.sent = 1; save() }
   drawTicket();
-  if (id) $('ticket').scrollIntoView({ block: 'nearest' }); else { $('berr').textContent = err; $('bsend').focus() } });
+  if (ok) $('ticket').scrollIntoView({ block: 'nearest' }); else { $('berr').textContent = err; $('bsend').focus() } });
 
 /* About */
 const tel = CONFIG.whatsapp.replace(/^91(\d{5})(\d{5})$/, '91 $1 $2');

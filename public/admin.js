@@ -20,9 +20,9 @@ const api = async (path, method = 'GET', body) => {
 const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) };
 const at = s => new Date(s).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const reach = c => `<a href="${c.includes('@') ? 'mailto:' + encodeURIComponent(c) : 'tel:' + c.replace(/[^\d+]/g, '')}">${esc(c)}</a>`;
-const shown = () => { const q = $('q').value.trim().toLowerCase(); return all.filter(b => (show === 'All' || b.status === show) && [b.name, b.contact, b.service, b.part].some(x => x.toLowerCase().includes(q))) };
+const shown = () => { const q = $('q').value.trim().toLowerCase(); return all.filter(b => (show === 'All' || b.status === show) && [b.name, b.contact, b.email, b.service, b.part].some(x => x.toLowerCase().includes(q))) };
 const card = b => `<article class="req" data-id="${b.id}" data-s="${esc(b.status)}"><div><h2>${esc(b.name)}</h2><p class="when">Request ${b.id}, received ${esc(at(b.created_at))}</p><dl>
-<div><dt>Phone or email</dt><dd>${reach(b.contact)}</dd></div><div><dt>Service</dt><dd>${esc(b.service)}</dd></div>${b.part ? `<div><dt>Part of it</dt><dd>${esc(b.part)}</dd></div>` : ''}
+<div><dt>${b.contact.includes('@') ? 'Email' : 'Phone'}</dt><dd>${reach(b.contact)}</dd></div>${b.email ? `<div><dt>Email</dt><dd>${reach(b.email)}</dd></div>` : ''}<div><dt>Service</dt><dd>${esc(b.service)}</dd></div>${b.part ? `<div><dt>Part of it</dt><dd>${esc(b.part)}</dd></div>` : ''}
 <div><dt>Preferred time</dt><dd>${esc(day(b.date))}, ${esc(b.time.toLowerCase())}</dd></div>${b.price ? `<div><dt>Price shown</dt><dd>${esc(b.price)}</dd></div>` : ''}${b.message ? `<div class="msg"><dt>Help with</dt><dd>${esc(b.message)}</dd></div>` : ''}</dl></div>
 <div class="act"><label for="s${b.id}">Status</label><select id="s${b.id}" data-status>${STATUSES.map(s => `<option ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
 <label for="n${b.id}">Private note</label><textarea id="n${b.id}" data-note rows="2" maxlength="2000">${esc(drafts[b.id] ?? b.note)}</textarea>
@@ -68,7 +68,7 @@ $('list').addEventListener('click', e => {
 $('csv').addEventListener('click', () => {
   // A leading ' stops a spreadsheet from running text a visitor typed as a formula.
   const cell = v => { v = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"` };
-  const cols = [['Request', 'id'], ['Received', 'created_at'], ['Name', 'name'], ['Phone or email', 'contact'], ['Service', 'service'], ['Part', 'part'], ['Price shown', 'price'], ['Date', 'date'], ['Time', 'time'], ['Help with', 'message'], ['Status', 'status'], ['Note', 'note']];
+  const cols = [['Request', 'id'], ['Received', 'created_at'], ['Name', 'name'], ['Phone', 'contact'], ['Email', 'email'], ['Service', 'service'], ['Part', 'part'], ['Price shown', 'price'], ['Date', 'date'], ['Time', 'time'], ['Help with', 'message'], ['Status', 'status'], ['Note', 'note']];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [cols.map(c => cell(c[0])), ...shown().map(b => cols.map(c => cell(b[c[1]])))].map(r => r.join(',')).join('\r\n')], { type: 'text/csv' }));
   a.download = 'careeryes-bookings.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
