@@ -7,7 +7,7 @@ A plain HTML, CSS and JavaScript site, with a small Cloudflare Worker that saves
 | `public/config.js` | Services, prices and contact details |
 | `public/content.js` | Interview questions, lessons and guides |
 | `public/index.html` | The pages and their wording |
-| `public/style.css` | Colors, fonts and layout |
+| `public/style.css` | Colours, fonts and layout |
 | `public/app.js` | How the tools and the booking form work |
 | `public/admin.html`, `admin.js`, `admin.css` | The admin page, at `/admin` |
 | `public/photos/`, `public/logo.png` | Pictures |
