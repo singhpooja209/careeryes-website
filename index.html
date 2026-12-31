@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CareerYes</title>
+<meta name="claude:search" content="Interactive career website for CareerYes. Visitors build a resume and a cover letter with live previews and PDF download, practise interview questions against a timer, take soft skills lessons, track job applications, read short career guides, compare ten career services with starting prices in rupees and prepare a booking. Navy and green design with photo cards. Also a resume maker, CV builder and job search site.">
+<meta name="description" content="Build your resume, practise interviews and improve your soft skills with CareerYes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="name" href="#home">career<b>YES</b></a>
+  <button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="#home">Home</a><a href="#services">Services</a>
+    <details class="drop" id="tools"><summary>Tools</summary><div><a href="#resume">Resume builder</a><a href="#letter">Cover letter builder</a><a href="#interview">Interview practice</a><a href="#softskills">Soft skills lessons</a><a href="#tracker">Job tracker</a></div></details>
+    <a href="#guides">Guides</a><a href="#about">About</a><a class="btn go" href="#book">Book a service</a>
+  </nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <div class="pitch">
+      <h1>Be ready when they call</h1>
+      <p class="lead">Write your resume, rehearse the interview and practise the soft skills that get you hired.</p>
+      <ul class="ticks"><li>Build a resume and cover letter in your browser</li><li>Check your interview answers as you write them</li><li>Book CV writing, interview prep or coaching from ₹500 an hour</li></ul>
+      <p class="row"><a class="btn go" href="#resume">Build my resume</a><a class="btn" href="#services">See all services</a></p>
+    </div>
+    <div class="shot"><img src="photos/call.jpg" width="1280" height="853" fetchpriority="high" alt="A person smiling while taking a phone call in a cafe">
+      <div class="ask"><h2 aria-live="polite">They might ask <span class="q">“<span id="demoQ"></span>”</span></h2><p class="row"><button id="demoGo">Practise this</button><button id="demoNext">Another question</button></p></div>
+    </div>
+  </div>
+  <nav class="strip" aria-label="Tools"><div class="wrap"><a href="#resume"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h6M8 13h8M8 17h5"/></svg><span><strong>Resume builder</strong>Preview and PDF</span></a><a href="#letter"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span><strong>Cover letter</strong>Five short prompts</span></a><a href="#interview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span><strong>Interview practice</strong>16 questions, timed</span></a><a href="#softskills"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg><span><strong>Soft skills</strong>Six short lessons</span></a><a href="#tracker"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 3-4M3 14l2 2 3-4M12 6h9M12 14h9M12 20h9"/></svg><span><strong>Job tracker</strong>Every application</span></a></div></nav>
+
+  <div class="band"><div class="wrap">
+    <div class="sec"><h2>Where are you now?</h2><p>Pick the situation closest to yours and start with the steps that matter for it.</p></div>
+    <div class="grid three" id="tracks"></div>
+  </div></div>
+
+  <div class="band grey" id="all"><div class="wrap">
+    <div class="sec"><h2>Our services</h2><p>Starting prices in Indian rupees.</p><a class="more" href="#services">See everything included</a></div>
+    <div class="chips" id="filtersH" role="group" aria-label="Filter services"></div>
+    <div id="cardsH"></div>
+  </div></div>
+
+  <div class="band"><div class="wrap two wide-r mid">
+    <div><h2>Your resume, ready to send today</h2><p>Type your name and watch the page change. The builder does the layout, checks what is missing and saves a PDF.</p>
+      <label for="dn">Your name</label><input id="dn" autocomplete="off"><label for="dj">Job you want</label><input id="dj" autocomplete="off">
+      <p class="lab">Layout</p><div class="chips" id="demoT" role="group" aria-label="Resume layout"></div><button class="go" id="demoUse">Continue in the builder</button></div>
+    <div class="desk"><div class="sheetbox"><div id="demoSheet"></div></div></div>
+  </div></div>
+
+  <div class="band grey" id="check"><div class="wrap two">
+    <div><h2>How it works</h2><ol class="steps"><li><strong>Prepare your documents</strong><span>Build a resume and a cover letter for the job you want.</span></li><li><strong>Practise out loud</strong><span>Answer common questions against a timer and read the notes.</span></li><li><strong>Get a second opinion</strong><span>Book a CV review, a mock interview or an hour of coaching.</span></li><li><strong>Apply and keep track</strong><span>Save each application with its status and next step.</span></li></ol></div>
+    <div class="card box"><h2>Not sure where to start?</h2><div id="quiz" aria-live="polite"></div></div>
+  </div></div>
+
+  <div class="band"><div class="wrap two mid">
+    <div class="pair"><img class="photo" src="photos/notes.jpg" width="1280" height="1920" loading="lazy" alt="People at a table writing notes by hand"></div>
+    <div><h2>Know if your answer works before the interview</h2><p>Edit this answer to “Why should we hire you?” and the notes update as you type.</p>
+      <label for="da">Example answer</label><textarea id="da" rows="4"></textarea><div id="demoFb" aria-live="polite"></div>
+      <a class="btn go" href="#interview">Practise all questions</a></div>
+  </div></div>
+
+  <div class="band navy"><div class="wrap">
+    <div class="sec"><h2>Soft skills you can practise</h2><p>Six short lessons. Each one ends with a workplace moment like the one here.</p></div>
+    <div class="two"><div id="demoL"></div><div class="mini" id="lessonsH"></div></div>
+  </div></div>
+
+  <div class="band"><div class="wrap">
+    <div class="sec"><h2>Short guides</h2><p>Straight answers to what people ask before they apply.</p><a class="more" href="#guides">See all guides</a></div>
+    <div class="grid four" id="guidesH"></div>
+  </div></div>
+
+  <div class="band grey"><div class="wrap">
+    <div class="sec"><h2>Common questions</h2></div><div class="faq" id="faqH"></div>
+  </div></div>
+</section>
+
+<section id="services" hidden>
+  <div class="band head"><div class="wrap"><h1>Services and prices</h1><p class="lead">Ten services for job seekers, professionals, companies and colleges. Prices are starting prices in Indian rupees.</p><div class="chips" id="filters" role="group" aria-label="Filter services"></div></div></div>
+  <div class="band grey"><div class="wrap" id="cards"></div></div>
+  <div class="band"><div class="wrap two">
+    <div><h2>Prices at a glance</h2><table><tbody id="prices"></tbody></table></div>
+    <div><h2>How booking works</h2><ol class="steps"><li><strong>Choose a service</strong><span>Pick the part of it you need, or leave that open.</span></li><li><strong>Suggest a date and time</strong><span>Morning, afternoon or evening.</span></li><li><strong>Tell us about you</strong><span>The job you want, or your team or college and the topic.</span></li><li><strong>Agree the price</strong><span>The prices shown are starting prices.</span></li></ol><a class="btn go" href="#book">Book a service</a></div>
+  </div></div>
+  <div class="band grey"><div class="wrap"><div class="sec"><h2>Prepare on your own</h2><p>These tools are on this site and need no booking.</p></div><div class="grid five" id="toolcards"></div></div></div>
+</section>
+
+<section id="resume" hidden>
+  <div class="band head"><div class="wrap split"><div><h1>Resume builder</h1><p class="lead" id="samplenote"></p></div><p class="row"><button id="blank">Start blank</button><button id="sample">Load the example</button></p></div></div>
+  <div class="band grey"><div class="wrap two builder">
+    <div class="card"><div class="tabs" id="rtabs" role="tablist" aria-label="Resume sections"></div><div id="rform" role="tabpanel"></div></div>
+    <div class="stick">
+      <div class="split"><div class="chips" id="tpl" role="group" aria-label="Layout"></div><p class="row"><button id="copyR">Copy text</button><button class="go" id="pdf">Download PDF</button></p></div>
+      <div class="sheetbox"><div id="sheet"></div></div>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap"><div class="sec"><h2>Guides that help here</h2><a class="more" href="#guides">See all guides</a></div><div class="grid four" data-rel="Resume"></div></div></div>
+</section>
+
+<section id="interview" hidden>
+  <div class="band head"><div class="wrap split"><div><h1>Interview practice</h1><p class="lead">Read the question, start the timer, then write what you would say.</p></div><p class="count" id="qcount"></p></div></div>
+  <div class="band grey"><div class="wrap two wide-r">
+    <div class="card list"><label for="qs">Find a question</label><input id="qs" type="search" placeholder="Try: weakness"><div class="chips" id="qf" role="group" aria-label="Question type"></div><div id="qlist"></div></div>
+    <div class="card" id="qcard">
+      <div class="split"><p class="tag" id="qtag"></p><p class="row"><button id="prev" aria-label="Previous question">Previous</button><button id="next">Next</button><button id="rand">Surprise me</button></p></div>
+      <h2 id="qtext"></h2>
+      <div class="timer"><div id="ring" role="timer"><b id="clock"></b></div><div><label for="secs">Time to answer</label><select id="secs"><option value="60">1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option></select><p class="row"><button class="go" id="tgo">Start</button><button id="treset">Reset</button></p></div></div>
+      <details id="qtipbox"><summary>Show a tip</summary><p id="qtip"></p></details>
+      <label for="ans">Your answer</label><textarea id="ans" rows="7" placeholder="Write it the way you would say it"></textarea>
+      <p class="row"><button class="go" id="checkA">Check my answer</button><span id="words"></span></p>
+      <div id="fb" aria-live="polite"></div>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap"><div class="sec"><h2>Guides that help here</h2><a class="more" href="#guides">See all guides</a></div><div class="grid four" data-rel="Interview"></div></div></div>
+</section>
+
+<section id="softskills" hidden>
+  <div class="band head"><div class="wrap split"><div><h1>Soft skills</h1><p class="lead">Six short lessons. Each ends with a situation for you to handle.</p></div><div class="count"><span id="lcount"></span><div class="meter"><i id="lbar"></i></div></div></div></div>
+  <div class="band grey"><div class="wrap two wide-r"><div class="lessons" id="llist"></div><div class="card" id="lesson"></div></div></div>
+  <div class="band"><div class="wrap"><div class="sec"><h2>Guides that help here</h2><a class="more" href="#guides">See all guides</a></div><div class="grid four" data-rel="Soft skills"></div></div></div>
+</section>
+
+<section id="letter" hidden>
+  <div class="band head"><div class="wrap split"><div><h1>Cover letter builder</h1><p class="lead" id="letnote"></p></div><p class="row"><button id="letblank">Start blank</button><button id="letsample">Load the example</button></p></div></div>
+  <div class="band grey"><div class="wrap two builder">
+    <div class="card" id="letform">
+      <div class="duo"><div><label for="l-company">Company</label><input id="l-company"></div><div><label for="l-role">Job title</label><input id="l-role"></div></div>
+      <label for="l-to">Who it is addressed to (optional)</label><input id="l-to" placeholder="Hiring manager">
+      <label for="l-match">Your best match for the job</label><textarea id="l-match" rows="3" placeholder="One or two sentences on what makes you right for it"></textarea>
+      <label for="l-proof">One example that proves it</label><textarea id="l-proof" rows="3" placeholder="What you did, where, and what came of it"></textarea>
+      <label for="l-why">Why this company</label><textarea id="l-why" rows="3" placeholder="Something specific to them"></textarea>
+      <p class="hint">Your name and contact details come from the <a href="#resume">resume builder</a>.</p>
+    </div>
+    <div class="stick"><div class="split"><p class="count" id="letcount"></p><p class="row"><button id="copyL">Copy letter</button><button class="go" id="pdfL">Download PDF</button></p></div><div class="sheetbox"><div class="letterpage" id="letterout"></div></div></div>
+  </div></div>
+  <div class="band"><div class="wrap"><div class="sec"><h2>What makes a letter work</h2></div><div class="grid three plain"><div><h3>It is about them first</h3><p>Name the job and one real reason you chose this company. A letter that fits anyone convinces no one.</p></div><div><h3>It adds to the resume</h3><p>Pick one example and tell it properly. Do not list everything the resume already says.</p></div><div><h3>It is short</h3><p>Aim for 100 to 200 words. Most people reading it have many more to get through.</p></div></div></div></div>
+</section>
+
+<section id="tracker" hidden>
+  <div class="band head"><div class="wrap split"><div><h1>Job tracker</h1><p class="lead" id="tnote"></p></div><p class="row"><button id="tclear">Start with an empty list</button><button id="tcopy">Copy as a table</button></p></div></div>
+  <div class="band grey"><div class="wrap">
+    <form class="card add" id="tform" novalidate><div><label for="t-co">Company</label><input id="t-co"></div><div><label for="t-role">Job title</label><input id="t-role"></div><div><label for="t-next">Next step</label><input id="t-next"></div><div><label for="t-date">Do it by</label><input id="t-date" type="date"></div><button class="go">Add job</button></form>
+    <div class="chips" id="tfilter" role="group" aria-label="Filter by status"></div>
+    <div class="card" id="tlist"></div>
+  </div></div>
+  <div class="band"><div class="wrap"><div class="sec"><h2>Keep applications moving</h2></div><div class="grid three plain"><div><h3>Set a next step every time</h3><p>An application without a next step is easy to forget. Even “check for a reply” is enough.</p></div><div><h3>Follow up after a week</h3><p>If they gave no date, one polite message after about a week is normal.</p></div><div><h3>Look back once a month</h3><p>Many applications and no interviews? Work on the resume. Interviews but no offers? Practise answers.</p></div></div></div></div>
+</section>
+
+<section id="guides" hidden>
+  <div id="gindex"><div class="band head"><div class="wrap"><h1>Guides</h1><p class="lead">Short, practical reading for each stage of a job search.</p><div class="chips" id="gfilter" role="group" aria-label="Filter guides"></div></div></div><div class="band grey"><div class="wrap"><div class="grid four" id="gcards"></div></div></div></div>
+  <div id="gread" hidden></div>
+</section>
+
+<section id="book" hidden>
+  <div class="band head"><div class="wrap"><h1>Book a service</h1><p class="lead">Fill this in, then send it to us on WhatsApp or by email.</p></div></div>
+  <div class="band grey"><div class="wrap two">
+    <form class="card" id="bform" novalidate>
+      <label for="bs">Service</label><select id="bs"></select>
+      <div id="bfw"><label for="bf">Which part? (optional)</label><select id="bf"></select></div>
+      <label for="bd">Preferred date</label><input id="bd" type="date">
+      <fieldset><legend>Preferred time</legend><div class="chips" id="bt"></div></fieldset>
+      <label for="bn">Your name</label><input id="bn" autocomplete="name">
+      <label for="bc">Phone or email</label><input id="bc" autocomplete="email">
+      <label for="bm">What would you like help with? (optional)</label><textarea id="bm" rows="4"></textarea>
+      <p id="berr" class="err" role="alert"></p><p class="row"><button class="go" value="whatsapp">Send on WhatsApp</button><button value="email">Send by email</button></p>
+    </form>
+    <div class="side"><div class="card ticket" id="ticket" aria-live="polite"></div><div class="card"><h2>Have these ready</h2><ul class="ticks"><li>The job advert, or the kind of job you want</li><li>Your latest resume, even if it is rough</li><li>For a team or college: the topic and the number of people</li></ul></div><div class="card" id="bookdesc"></div></div>
+  </div></div>
+</section>
+
+<section id="about" hidden>
+  <div class="band head"><div class="wrap two mid"><div><img class="biglogo" src="logo.png" width="887" height="368" alt="careerYES logo: a person climbing green steps"><h1>Your next step, prepared properly</h1><p class="lead">careerYES brings career optimization, training and coaching together, so you can get ready for a job in one place.</p></div><img class="photo" src="photos/writing.jpg" width="1280" height="853" alt="A hand writing on a sheet of paper"></div></div>
+  <div class="band"><div class="wrap"><div class="grid three plain"><div><h3>Career optimization</h3><p>CV writing, LinkedIn profile optimization, interview preparation and career development.</p></div><div><h3>Training</h3><p>Corporate training, college and institutional training, sales training, workshops and webinars.</p></div><div><h3>Coaching</h3><p>Soft skills and personality development, plus life and mental coaching.</p></div></div></div></div>
+  <div class="band grey"><div class="wrap two wide-l"><div><h2>Common questions</h2><div class="faq one" id="faqA"></div></div>
+    <div class="side"><div class="card"><h2>Talk to us</h2><div id="contact"></div><a class="btn go" href="#book">Book a service</a></div><div class="card"><h2>Your saved work</h2><p>Remove your resume, letters, answers, lesson progress, tracked jobs and booking details from this browser.</p><button id="wipe">Delete my saved work</button></div></div></div></div>
+</section>
+</main>
+
+<div class="band cta" id="cta"><div class="wrap split"><div><h2>Have an interview coming up?</h2><p>Book a mock interview, or practise on your own right now.</p></div><p class="row"><a class="btn" href="#book" data-book="interview" data-focus="Mock interviews">Book a mock interview</a><a class="btn line" href="#interview">Practise now</a></p></div></div>
+<footer><div class="wrap cols"><div><a class="name" href="#home">career<b>YES</b></a><p>Career optimization, training and coaching.</p><p id="footcontact"></p></div>
+<nav aria-label="Tools in the footer"><h3>Tools</h3><a href="#resume">Resume builder</a><a href="#letter">Cover letter builder</a><a href="#interview">Interview practice</a><a href="#softskills">Soft skills lessons</a><a href="#tracker">Job tracker</a></nav>
+<nav aria-label="Services in the footer"><h3>Services</h3><a href="#service-cv">CV and resume writing</a><a href="#service-linkedin">LinkedIn profile</a><a href="#service-interview">Interview preparation</a><a href="#service-softskills">Soft skills</a><a href="#service-corporate">Corporate training</a><a href="#service-college">College training</a></nav>
+<nav aria-label="More"><h3>More</h3><a href="#services">All services</a><a href="#guides">Guides</a><a href="#about">About</a><a href="#book">Book a service</a></nav></div>
+<p class="wrap credit">Photographs by Karolina Grabowska, <a href="https://kaboompics.com">Kaboompics</a>.</p></footer>
+<div id="toast" role="status"></div>
+<script src="config.js"></script><script src="content.js"></script><script src="app.js"></script>
+</body>
+</html>
