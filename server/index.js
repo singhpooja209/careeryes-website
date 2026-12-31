@@ -12,6 +12,12 @@ const ago = minutes => new Date(Date.now() - minutes * 60000).toISOString();
 const enc = new TextEncoder();
 
 let ready;
+// The email column came later, so older databases get it here. contact holds the phone number.
+const addEmail = async db => {
+  const has = () => db.prepare("SELECT 1 FROM pragma_table_info('bookings') WHERE name = 'email'").first();
+  if (await has()) return;
+  try { await db.prepare("ALTER TABLE bookings ADD COLUMN email TEXT NOT NULL DEFAULT ''").run() } catch (e) { if (!await has()) throw e }
+};
 const setup = db => ready ??= db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL,
@@ -21,7 +27,7 @@ const setup = db => ready ??= db.batch([
   db.prepare('CREATE INDEX IF NOT EXISTS bookings_created ON bookings (created_at)'),
   db.prepare('CREATE TABLE IF NOT EXISTS attempts (kind TEXT NOT NULL, ip TEXT NOT NULL, at TEXT NOT NULL)'),
   db.prepare('CREATE INDEX IF NOT EXISTS attempts_who ON attempts (kind, ip, at)')
-]).catch(e => { ready = undefined; throw e });
+]).then(() => addEmail(db)).catch(e => { ready = undefined; throw e });
 
 // Counts this attempt first, so many at once cannot slip under the limit. Addresses are kept for a day at most.
 const tooMany = async (db, kind, ip) => {
@@ -58,27 +64,30 @@ const readBody = async request => {
 const clean = (v, max) => typeof v === 'string' ? v.trim().slice(0, max) : '';
 const realDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 
+// The same rule is in public/app.js.
+const goodPhone = s => { const d = s.replace(/\D/g, ''); return /^\+?[\d\s().-]+$/.test(s) && (s.startsWith('+') ? d.length >= 8 && d.length <= 15 : /^(0|91)?[1-9]\d{9}$/.test(d)) };
+
 const book = async (request, env, ip) => {
   const b = await readBody(request);
   if (!b) return fail(400, 'This request could not be read. Please try again.');
-  const v = { rid: clean(b.requestId, 64), service: clean(b.service, 120), part: clean(b.part, 120), price: clean(b.price, 60), date: clean(b.date, 10), time: clean(b.time, 20), name: clean(b.name, 100), contact: clean(b.contact, 150), message: clean(b.message, 2000) };
-  const digits = v.contact.replace(/\D/g, '').length;
+  const v = { rid: clean(b.requestId, 64), service: clean(b.service, 120), part: clean(b.part, 120), price: clean(b.price, 60), date: clean(b.date, 10), time: clean(b.time, 20), name: clean(b.name, 100), phone: clean(b.phone, 30), email: clean(b.email, 150), message: clean(b.message, 2000) };
   if (!/^[\w-]{16,64}$/.test(v.rid) || !v.service) return fail(400, 'Choose a service and try again.');
   // A day of slack, because the visitor's date can be behind the server's.
   if (!realDate(v.date) || v.date < ago(1440).slice(0, 10)) return fail(400, 'Choose today or a later date.');
   if (!TIMES.includes(v.time)) return fail(400, 'Choose a time of day.');
   if (!v.name) return fail(400, 'Add your name.');
-  if (!/^\S+@\S+\.\S+$/.test(v.contact) && !(digits >= 7 && !/[a-z@]/i.test(v.contact))) return fail(400, 'Add a phone number or a full email address.');
+  if (!goodPhone(v.phone)) return fail(400, 'Add your phone number: 10 digits, or + and the country code if it is not an Indian number.');
+  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return fail(400, 'Check your email address, or leave it empty.');
 
   const find = () => env.DB.prepare('SELECT id FROM bookings WHERE request_id = ?').bind(v.rid).first();
   const already = await find(); // the same request sent twice, for example after a lost connection
-  if (already) return json({ id: already.id });
+  if (already) return json({ ok: true });
   if (await tooMany(env.DB, 'booking', ip)) return fail(429, 'Too many requests from this connection. Please try again in an hour.');
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM bookings WHERE created_at > ?').bind(ago(1440)).first();
   if (n >= BOOKINGS_PER_DAY) return fail(429, 'We cannot take more requests today. Please try again tomorrow.');
-  await env.DB.prepare('INSERT INTO bookings (request_id, created_at, service, part, price, date, time, name, contact, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (request_id) DO NOTHING')
-    .bind(v.rid, new Date().toISOString(), v.service, v.part, v.price, v.date, v.time, v.name, v.contact, v.message).run();
-  return json({ id: (await find()).id }, 201);
+  await env.DB.prepare('INSERT INTO bookings (request_id, created_at, service, part, price, date, time, name, contact, email, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (request_id) DO NOTHING')
+    .bind(v.rid, new Date().toISOString(), v.service, v.part, v.price, v.date, v.time, v.name, v.phone, v.email, v.message).run();
+  return json({ ok: true }, 201);
 };
 
 const login = async (request, env, ip) => {
@@ -96,7 +105,7 @@ const admin = async (request, env, url) => {
   const { method } = request, one = /^\/api\/admin\/bookings\/(\d+)$/.exec(url.pathname);
   if (url.pathname === '/api/admin/bookings' && method === 'GET') {
     const before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
-    const { results } = await env.DB.prepare('SELECT id, created_at, service, part, price, date, time, name, contact, message, status, note FROM bookings WHERE id < ? ORDER BY id DESC LIMIT ?').bind(before, PAGE + 1).all();
+    const { results } = await env.DB.prepare('SELECT id, created_at, service, part, price, date, time, name, contact, email, message, status, note FROM bookings WHERE id < ? ORDER BY id DESC LIMIT ?').bind(before, PAGE + 1).all();
     return json({ bookings: results.slice(0, PAGE), more: results.length > PAGE });
   }
   if (one && method === 'PATCH') {
