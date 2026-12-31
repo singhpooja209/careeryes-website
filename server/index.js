@@ -69,20 +69,20 @@ const goodPhone = s => { const d = s.replace(/\D/g, ''); return /^\+?[\d\s().-]+
 
 const book = async (request, env, ip) => {
   const b = await readBody(request);
-  if (!b) return fail(400, 'This request could not be read. Please try again.');
+  if (!b) return fail(400, 'We could not read this request. Please try again.');
   const v = { rid: clean(b.requestId, 64), service: clean(b.service, 120), part: clean(b.part, 120), price: clean(b.price, 60), date: clean(b.date, 10), time: clean(b.time, 20), name: clean(b.name, 100), phone: clean(b.phone, 30), email: clean(b.email, 150), message: clean(b.message, 2000) };
-  if (!/^[\w-]{16,64}$/.test(v.rid) || !v.service) return fail(400, 'Choose a service and try again.');
+  if (!/^[\w-]{16,64}$/.test(v.rid) || !v.service) return fail(400, 'Please choose a service and try again.');
   // A day of slack, because the visitor's date can be behind the server's.
-  if (!realDate(v.date) || v.date < ago(1440).slice(0, 10)) return fail(400, 'Choose today or a later date.');
-  if (!TIMES.includes(v.time)) return fail(400, 'Choose a time of day.');
-  if (!v.name) return fail(400, 'Add your name.');
-  if (!goodPhone(v.phone)) return fail(400, 'Add your phone number: 10 digits, or + and the country code if it is not an Indian number.');
-  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return fail(400, 'Check your email address, or leave it empty.');
+  if (!realDate(v.date) || v.date < ago(1440).slice(0, 10)) return fail(400, 'Please choose today or a later date.');
+  if (!TIMES.includes(v.time)) return fail(400, 'Please choose morning, afternoon or evening.');
+  if (!v.name) return fail(400, 'Please enter your name.');
+  if (!goodPhone(v.phone)) return fail(400, 'Please enter a 10-digit phone number. For a number outside India, start with + and the country code.');
+  if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) return fail(400, 'Please check your email address, or leave it empty.');
 
   const find = () => env.DB.prepare('SELECT id FROM bookings WHERE request_id = ?').bind(v.rid).first();
   const already = await find(); // the same request sent twice, for example after a lost connection
   if (already) return json({ ok: true });
-  if (await tooMany(env.DB, 'booking', ip)) return fail(429, 'Too many requests from this connection. Please try again in an hour.');
+  if (await tooMany(env.DB, 'booking', ip)) return fail(429, 'We have received too many requests from this connection. Please try again in an hour.');
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM bookings WHERE created_at > ?').bind(ago(1440)).first();
   if (n >= BOOKINGS_PER_DAY) return fail(429, 'We cannot take more requests today. Please try again tomorrow.');
   await env.DB.prepare('INSERT INTO bookings (request_id, created_at, service, part, price, date, time, name, contact, email, message) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (request_id) DO NOTHING')
@@ -94,8 +94,8 @@ const login = async (request, env, ip) => {
   const key = await keyOf(env);
   if (!key) return fail(503, `Admin sign-in is not set up. Add a secret named ADMIN_PASSWORD with at least ${MIN_PASSWORD} characters in Cloudflare.`);
   const b = await readBody(request);
-  if (await tooMany(env.DB, 'login', ip)) return fail(429, 'Too many tries. Wait 15 minutes and try again.');
-  if (typeof b?.password !== 'string' || !await samePassword(b.password, env.ADMIN_PASSWORD)) return fail(401, 'That password is not right.');
+  if (await tooMany(env.DB, 'login', ip)) return fail(429, 'There have been too many attempts. Please wait 15 minutes and try again.');
+  if (typeof b?.password !== 'string' || !await samePassword(b.password, env.ADMIN_PASSWORD)) return fail(401, 'That password is incorrect. Please try again.');
   await env.DB.prepare("DELETE FROM attempts WHERE kind = 'login' AND ip = ?").bind(ip).run();
   const until = Date.now() + SESSION_DAYS * 86400000;
   return json({ ok: true }, 200, cookie(`${until}.${hex(await crypto.subtle.sign('HMAC', key, enc.encode('session:' + until)))}`, SESSION_DAYS * 86400));
@@ -110,11 +110,11 @@ const admin = async (request, env, url) => {
   }
   if (one && method === 'PATCH') {
     const b = await readBody(request), set = [], vals = [];
-    if (b && 'status' in b) { if (!STATUSES.includes(b.status)) return fail(400, 'That status is not known.'); set.push('status = ?'); vals.push(b.status) }
+    if (b && 'status' in b) { if (!STATUSES.includes(b.status)) return fail(400, 'Please choose a status from the list.'); set.push('status = ?'); vals.push(b.status) }
     if (b && 'note' in b) { set.push('note = ?'); vals.push(clean(b.note, 2000)) }
-    if (!set.length) return fail(400, 'Nothing to change.');
+    if (!set.length) return fail(400, 'There is nothing to change.');
     const r = await env.DB.prepare(`UPDATE bookings SET ${set.join(', ')} WHERE id = ?`).bind(...vals, Number(one[1])).run();
-    return r.meta.changes ? json({ ok: true }) : fail(404, 'This request was already deleted.');
+    return r.meta.changes ? json({ ok: true }) : fail(404, 'This request has already been deleted.');
   }
   if (one && method === 'DELETE') { await env.DB.prepare('DELETE FROM bookings WHERE id = ?').bind(Number(one[1])).run(); return json({ ok: true }) }
   return fail(404, 'Not found.');
@@ -126,7 +126,7 @@ export default {
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
     try {
       // Changes are accepted only from this site's own pages.
-      if (method !== 'GET' && request.headers.get('origin') !== url.origin) return fail(403, 'Not allowed.');
+      if (method !== 'GET' && request.headers.get('origin') !== url.origin) return fail(403, 'This action is not allowed.');
       const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       await setup(env.DB);
       if (path === '/api/bookings' && method === 'POST') return await book(request, env, ip);
