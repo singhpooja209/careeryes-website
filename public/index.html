@@ -157,17 +157,17 @@
 </section>
 
 <section id="book" hidden>
-  <div class="band head"><div class="wrap"><h1>Book a service</h1><p class="lead">Fill this in, then send it to us on WhatsApp or by email.</p></div></div>
+  <div class="band head"><div class="wrap"><h1>Book a service</h1><p class="lead">Send your request here. We will reply to agree the time and price.</p></div></div>
   <div class="band grey"><div class="wrap two">
     <form class="card" id="bform" novalidate>
       <label for="bs">Service</label><select id="bs"></select>
       <div id="bfw"><label for="bf">Which part? (optional)</label><select id="bf"></select></div>
       <label for="bd">Preferred date</label><input id="bd" type="date">
       <fieldset><legend>Preferred time</legend><div class="chips" id="bt"></div></fieldset>
-      <label for="bn">Your name</label><input id="bn" autocomplete="name">
-      <label for="bc">Phone or email</label><input id="bc" autocomplete="email">
-      <label for="bm">What would you like help with? (optional)</label><textarea id="bm" rows="4"></textarea>
-      <p id="berr" class="err" role="alert"></p><p class="row"><button class="go" value="whatsapp">Send on WhatsApp</button><button value="email">Send by email</button></p>
+      <label for="bn">Your name</label><input id="bn" autocomplete="name" maxlength="100">
+      <label for="bc">Phone or email</label><input id="bc" autocomplete="email" maxlength="150">
+      <label for="bm">What would you like help with? (optional)</label><textarea id="bm" rows="4" maxlength="2000"></textarea>
+      <p id="berr" class="err" role="alert"></p><p class="row"><button class="go" id="bsend">Send booking request</button></p>
     </form>
     <div class="side"><div class="card ticket" id="ticket" aria-live="polite"></div><div class="card"><h2>Have these ready</h2><ul class="ticks"><li>The job advert, or the kind of job you want</li><li>Your latest resume, even if it is rough</li><li>For a team or college: the topic and the number of people</li></ul></div><div class="card" id="bookdesc"></div></div>
   </div></div>
@@ -177,7 +177,7 @@
   <div class="band head"><div class="wrap two mid"><div><img class="biglogo" src="logo.png" width="887" height="368" alt="careerYES logo: a person climbing green steps"><h1>Your next step, prepared properly</h1><p class="lead">careerYES brings career optimization, training and coaching together, so you can get ready for a job in one place.</p></div><img class="photo" src="photos/writing.jpg" width="1280" height="853" alt="A hand writing on a sheet of paper"></div></div>
   <div class="band"><div class="wrap"><div class="grid three plain"><div><h3>Career optimization</h3><p>CV writing, LinkedIn profile optimization, interview preparation and career development.</p></div><div><h3>Training</h3><p>Corporate training, college and institutional training, sales training, workshops and webinars.</p></div><div><h3>Coaching</h3><p>Soft skills and personality development, plus life and mental coaching.</p></div></div></div></div>
   <div class="band grey"><div class="wrap two wide-l"><div><h2>Common questions</h2><div class="faq one" id="faqA"></div></div>
-    <div class="side"><div class="card"><h2>Talk to us</h2><div id="contact"></div><a class="btn go" href="#book">Book a service</a></div><div class="card"><h2>Your saved work</h2><p>Remove your resume, letters, answers, lesson progress, tracked jobs and booking details from this browser.</p><button id="wipe">Delete my saved work</button></div></div></div></div>
+    <div class="side"><div class="card"><h2>Talk to us</h2><div id="contact"></div><a class="btn go" href="#book">Book a service</a></div><div class="card"><h2>Your saved work</h2><p>Remove your resume, letters, answers, lesson progress, tracked jobs and booking details from this browser. Requests you already sent stay with us.</p><button id="wipe">Delete my saved work</button></div></div></div></div>
 </section>
 </main>
 
@@ -185,7 +185,7 @@
 <footer><div class="wrap cols"><div><a class="name" href="#home">career<b>YES</b></a><p>Career optimization, training and coaching.</p><p id="footcontact"></p></div>
 <nav aria-label="Tools in the footer"><h3>Tools</h3><a href="#resume">Resume builder</a><a href="#letter">Cover letter builder</a><a href="#interview">Interview practice</a><a href="#softskills">Soft skills lessons</a><a href="#tracker">Job tracker</a></nav>
 <nav aria-label="Services in the footer"><h3>Services</h3><a href="#service-cv">CV and resume writing</a><a href="#service-linkedin">LinkedIn profile</a><a href="#service-interview">Interview preparation</a><a href="#service-softskills">Soft skills</a><a href="#service-corporate">Corporate training</a><a href="#service-college">College training</a></nav>
-<nav aria-label="More"><h3>More</h3><a href="#services">All services</a><a href="#guides">Guides</a><a href="#about">About</a><a href="#book">Book a service</a></nav></div>
+<nav aria-label="More"><h3>More</h3><a href="#services">All services</a><a href="#guides">Guides</a><a href="#about">About</a><a href="#book">Book a service</a><a href="admin.html" rel="nofollow">Admin sign in</a></nav></div>
 <p class="wrap credit">Photographs by Karolina Grabowska, <a href="https://kaboompics.com">Kaboompics</a>.</p></footer>
 <div id="toast" role="status"></div>
 <script src="config.js"></script><script src="content.js"></script><script src="app.js"></script>

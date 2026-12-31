@@ -1,6 +1,6 @@
 // CareerYes settings. Change these and save; nothing else needs editing.
 const CONFIG = {
-  // Where booking requests go.
+  // Contact details shown on the About page and in the footer. Bookings go to the admin page.
   email: 'aka.singh92@gmail.com',
   whatsapp: '919911959682',   // country code + number, digits only
   location: '',           // shown on the About page when filled in
